@@ -1,0 +1,418 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeInDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes popIn { 0%{opacity:0;transform:scale(0.5);} 70%{transform:scale(1.15);} 100%{opacity:1;transform:scale(1);} }
+  @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.08);} }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px);} 40%{transform:translateX(8px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);} }
+  @keyframes celebrate { 0%{transform:scale(1) rotate(0deg);} 25%{transform:scale(1.2) rotate(-5deg);} 50%{transform:scale(1.2) rotate(5deg);} 75%{transform:scale(1.1) rotate(-3deg);} 100%{transform:scale(1) rotate(0deg);} }
+  @keyframes shimmer { 0%{background-position:-200% center;} 100%{background-position:200% center;} }
+  @keyframes timerPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.2);} }
+  @keyframes confettiFall { 0%{transform:translateY(-10px) rotate(0deg); opacity:1;} 100%{transform:translateY(120px) rotate(720deg); opacity:0;} }
+  @keyframes glow { 0%,100%{box-shadow:0 0 0 0 rgba(50,181,42,0.4);} 50%{box-shadow:0 0 0 8px rgba(50,181,42,0);} }
+  @keyframes slideQuestion { from{opacity:0;transform:translateX(60px) scale(0.95);} to{opacity:1;transform:translateX(0) scale(1);} }
+  @keyframes optionAppear { from{opacity:0;transform:translateY(15px);} to{opacity:1;transform:translateY(0);} }
+  @keyframes streakFlame { 0%,100%{transform:scaleY(1);} 50%{transform:scaleY(1.15);} }
+  @keyframes badgePop { 0%{transform:scale(0) rotate(-15deg);opacity:0;} 60%{transform:scale(1.2) rotate(5deg);opacity:1;} 100%{transform:scale(1) rotate(0deg);opacity:1;} }
+  @keyframes scoreIncrement { 0%{transform:translateY(0); opacity:1;} 100%{transform:translateY(-30px); opacity:0;} }
+  @keyframes countUp { 0%{transform:translateY(10px); opacity:0;} 100%{transform:translateY(0); opacity:1;} }
+
+  .app { background:#FAFAFA; min-height:600px; max-width:390px; margin:0 auto; font-family:'Inter',sans-serif; overflow:hidden; position:relative; }
+  .hero { background:linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.65) 100%), url('https://lh3.googleusercontent.com/aida-public/AB6AXuC9X-sZGgqBxUK5BIBmtI4qm0-8mCvQW5QLkWtVIj5PAweAJHvOlfpjc4WiaCz6tpP_A_z_cwoM9-e0mwDtSIf71EQ2Pv_IVUZpg5d5rSKMgzZWkuoRk3tza8uXoMI2c17bE2xEZyQF3rdnCZZnOLPrqPs-MgwrjsyRFhJEIWJEYQ5DLU8ihvxKjcdpFIUCo3qD7M8wqhsU7-djU1JN9cHu78-YnMRcQ6zBJpA6x1FEyeSPKhoWSaOPZLY2BYaGhkHLoRSNIMvcftQt') center 10%/cover no-repeat; height:200px; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:14px; animation:fadeInDown 0.6s ease; }
+  .hero-nav { width:100%; display:flex; justify-content:space-between; align-items:center; padding:0 16px; }
+  .hero-btn { background:white; border:none; border-radius:50%; width:38px; height:38px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform 0.2s; box-shadow:0 2px 8px rgba(0,0,0,0.2); }
+  .hero-btn:active { transform:scale(0.9); }
+  .hero-btn-dark { background:#2E7D32; color:white; }
+  .hero-badge { background:#32B52A; border-radius:50%; width:52px; height:52px; display:flex; align-items:center; justify-content:center; border:4px solid #FAFAFA; box-shadow:0 4px 12px rgba(50,181,42,0.4); margin-bottom:-26px; z-index:20; position:relative; animation:popIn 0.7s 0.3s both; }
+  .hero-title-box { background:white; border-radius:18px; padding:10px 28px 10px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,0.15); width:80%; animation:popIn 0.6s 0.2s both; }
+  .hero-subtitle { color:white; font-size:12px; font-weight:500; text-align:center; margin-top:10px; text-shadow:0 1px 3px rgba(0,0,0,0.5); animation:fadeInUp 0.6s 0.5s both; }
+  .curve { clip-path:ellipse(150% 100% at 50% 100%); background:#FAFAFA; height:32px; margin-top:-30px; position:relative; z-index:10; }
+  .main { padding:0 14px; margin-top:-70px; position:relative; z-index:30; display:flex; flex-direction:column; align-items:center; }
+  .stats-bar { background:#2B3036; border-radius:16px; width:100%; display:flex; justify-content:space-between; padding:12px 6px; margin-bottom:14px; box-shadow:0 4px 16px rgba(0,0,0,0.25); animation:fadeInUp 0.5s 0.2s both; }
+  .stat { display:flex; align-items:center; justify-content:center; flex:1; }
+  .stat:not(:last-child) { border-right:1px solid rgba(255,255,255,0.1); }
+  .stat-icon { font-size:20px; margin-right:7px; }
+  .stat-label { color:#9CA3AF; font-size:10px; }
+  .stat-val { font-weight:700; font-size:15px; }
+  .stat-unit { color:#9CA3AF; font-size:10px; margin-left:2px; }
+  .progress-wrap { width:100%; margin-bottom:12px; text-align:center; animation:fadeInUp 0.5s 0.3s both; }
+  .progress-label { color:#6B7280; font-size:12px; font-weight:500; margin-bottom:8px; }
+  .progress-bars { display:flex; gap:5px; width:100%; padding:0 2px; }
+  .pbar { height:5px; flex:1; border-radius:999px; transition:background 0.5s ease; }
+  .pbar.done { background:#32B52A; }
+  .pbar.current { background:linear-gradient(90deg, #32B52A 0%, #5CD955 50%, #32B52A 100%); background-size:200% auto; animation:shimmer 1.5s linear infinite; }
+  .pbar.pending { background:#E5E7EB; }
+  .q-card { background:white; border-radius:22px; width:100%; padding:18px; box-shadow:0 2px 12px rgba(0,0,0,0.06); border:1px solid #F3F4F6; margin-bottom:14px; animation:slideQuestion 0.5s ease; }
+  .q-header { display:flex; align-items:flex-start; margin-bottom:16px; }
+  .q-num { background:#32B52A; color:white; border-radius:50%; width:30px; height:30px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0; margin-top:2px; animation:popIn 0.4s ease; }
+  .q-text { margin-left:12px; font-size:16px; font-weight:700; color:#1F2937; line-height:1.4; }
+  .options { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
+  .opt-btn { width:100%; display:flex; align-items:center; justify-content:space-between; padding:13px 14px; border:1.5px solid #E5E7EB; border-radius:14px; background:white; cursor:pointer; transition:all 0.2s; position:relative; overflow:hidden; }
+  .opt-btn::before { content:''; position:absolute; inset:0; background:rgba(50,181,42,0.05); opacity:0; transition:opacity 0.2s; }
+  .opt-btn:hover::before { opacity:1; }
+  .opt-btn:active { transform:scale(0.98); }
+  .opt-label { width:26px; height:26px; border-radius:50%; border:1.5px solid #32B52A; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; color:#32B52A; flex-shrink:0; background:white; transition:all 0.3s; }
+  .opt-text { font-weight:600; font-size:15px; color:#374151; flex:1; margin-left:10px; text-align:left; }
+  .opt-icon { font-size:20px; opacity:0; transition:all 0.3s; }
+  .opt-btn.correct { border-color:#32B52A; background:#F0FFF0; animation:glow 1s ease; }
+  .opt-btn.correct .opt-label { background:#32B52A; color:white; border-color:#32B52A; animation:celebrate 0.6s ease; }
+  .opt-btn.correct .opt-text { color:#166534; }
+  .opt-btn.correct .opt-icon { opacity:1; color:#32B52A; animation:popIn 0.4s ease; }
+  .opt-btn.wrong { border-color:#EF4444; background:#FFF5F5; animation:shake 0.5s ease; }
+  .opt-btn.wrong .opt-label { background:#EF4444; color:white; border-color:#EF4444; }
+  .opt-btn.wrong .opt-text { color:#991B1B; }
+  .opt-btn.wrong .opt-icon { opacity:1; color:#EF4444; animation:popIn 0.4s ease; }
+  .opt-btn.reveal { border-color:#32B52A; background:#F0FFF0; opacity:0.7; }
+  .opt-btn.disabled { pointer-events:none; }
+  .feedback-box { border-radius:14px; padding:12px 14px; display:flex; align-items:flex-start; animation:fadeInUp 0.5s ease; }
+  .feedback-box.correct { background:#F0FFF4; }
+  .feedback-box.wrong { background:#FFF5F5; }
+  .feedback-icon { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:16px; }
+  .feedback-icon.correct { background:#32B52A; color:white; }
+  .feedback-icon.wrong { background:#EF4444; color:white; }
+  .feedback-title { font-weight:700; font-size:13px; margin-bottom:3px; }
+  .feedback-title.correct { color:#166534; }
+  .feedback-title.wrong { color:#991B1B; }
+  .feedback-text { font-size:13px; line-height:1.4; }
+  .feedback-text.correct { color:#166534; }
+  .feedback-text.wrong { color:#991B1B; }
+
+  /* BOTÓN SIGUIENTE: ocupa todo el ancho */
+  .actions { width:100%; margin-bottom:14px; animation:fadeInUp 0.5s 0.1s both; }
+  .btn-next { width:100%; background:#32B52A; border:none; color:white; border-radius:999px; padding:14px 20px; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; transition:all 0.2s; box-shadow:0 4px 14px rgba(50,181,42,0.4); }
+  .btn-next:hover { background:#2E7D32; transform:translateY(-1px); box-shadow:0 6px 18px rgba(50,181,42,0.45); }
+  .btn-next:active { transform:scale(0.98) translateY(0); }
+  .btn-next:disabled { opacity:0.45; cursor:not-allowed; transform:none; box-shadow:none; }
+
+  .timer-urgent { animation:timerPulse 0.8s infinite; }
+  .confetti-piece { position:fixed; width:8px; height:8px; border-radius:2px; pointer-events:none; z-index:999; animation:confettiFall 1.2s ease-in forwards; }
+  .score-pop { position:fixed; font-weight:700; font-size:18px; color:#32B52A; pointer-events:none; z-index:998; animation:scoreIncrement 1s ease forwards; }
+  .streak-badge { position:fixed; top:80px; right:16px; background:#F59E0B; color:white; border-radius:12px; padding:6px 12px; font-weight:700; font-size:13px; display:flex; align-items:center; gap:6px; z-index:200; animation:badgePop 0.5s ease; box-shadow:0 4px 12px rgba(245,158,11,0.4); }
+  .end-screen { display:none; flex-direction:column; align-items:center; padding:20px 14px 100px; text-align:center; animation:fadeInUp 0.6s ease; }
+  .end-trophy { font-size:72px; animation:celebrate 0.8s ease, popIn 0.6s ease; margin-bottom:16px; }
+  .end-title { font-size:26px; font-weight:700; color:#1F2937; margin-bottom:6px; }
+  .end-subtitle { font-size:14px; color:#6B7280; margin-bottom:24px; }
+  .end-score-box { background:#2B3036; border-radius:20px; padding:20px 30px; margin-bottom:20px; width:100%; }
+  .end-score-val { font-size:48px; font-weight:700; color:#32B52A; animation:popIn 0.6s 0.3s both; }
+  .end-score-label { color:#9CA3AF; font-size:13px; }
+  .end-stats { display:flex; gap:12px; width:100%; margin-bottom:24px; }
+  .end-stat-card { flex:1; background:white; border:1px solid #E5E7EB; border-radius:14px; padding:12px; }
+  .end-stat-val { font-size:20px; font-weight:700; color:#1F2937; }
+  .end-stat-label { font-size:11px; color:#6B7280; margin-top:2px; }
+  .btn-restart { background:#32B52A; color:white; border:none; border-radius:999px; padding:14px 32px; font-weight:700; font-size:15px; cursor:pointer; transition:all 0.2s; box-shadow:0 4px 16px rgba(50,181,42,0.35); width:100%; }
+  .btn-restart:hover { background:#2E7D32; transform:translateY(-2px); }
+</style>
+
+<div class="app" id="app">
+  <header class="hero">
+    <div class="hero-nav">
+      <button class="hero-btn" onclick="resetApp()">
+        <span class="material-icons" style="font-size:20px;color:#374151;">arrow_back</span>
+      </button>
+      <button class="hero-btn hero-btn-dark">
+        <span class="material-icons" style="font-size:20px;">emoji_events</span>
+      </button>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-top:12px;width:100%;">
+      <div class="hero-badge">
+        <span class="material-icons" style="font-size:28px;color:white;">filter_center_focus</span>
+      </div>
+      <div class="hero-title-box">
+        <h1 style="font-size:24px;font-weight:700;color:#1F2937;padding-top:6px;">Valle Viejo</h1>
+      </div>
+      <p class="hero-subtitle">¡Poné a prueba cuánto sabés<br>sobre nuestro departamento!</p>
+    </div>
+  </header>
+  <div class="curve"></div>
+
+  <main class="main" id="gameMain">
+    <div class="stats-bar">
+      <div class="stat">
+        <span class="material-icons stat-icon" style="color:#32B52A;">track_changes</span>
+        <div>
+          <div class="stat-label">Puntaje</div>
+          <div><span class="stat-val" style="color:#32B52A;" id="scoreVal">0</span><span class="stat-unit">pts</span></div>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="material-icons stat-icon" style="color:#FBBF24;" id="streakIcon">star_border</span>
+        <div>
+          <div class="stat-label">Racha</div>
+          <span class="stat-val" style="color:#FBBF24;" id="streakVal">0</span>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="material-icons stat-icon" style="color:#60A5FA;">schedule</span>
+        <div>
+          <div class="stat-label">Tiempo</div>
+          <div><span class="stat-val" id="timerVal" style="color:#60A5FA;">20</span><span class="stat-unit">s</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <p class="progress-label" id="progressLabel">Pregunta 1 de 5</p>
+      <div class="progress-bars" id="progressBars"></div>
+    </div>
+
+    <div class="q-card" id="qCard">
+      <div class="q-header">
+        <div class="q-num" id="qNum">1</div>
+        <p class="q-text" id="qText">Cargando...</p>
+      </div>
+      <div class="options" id="optionsContainer"></div>
+      <div id="feedbackBox" style="display:none;"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()" disabled>
+        <span style="margin-left:4px;">Siguiente pregunta</span>
+        <span class="material-icons" style="font-size:20px;">arrow_forward</span>
+      </button>
+    </div>
+  </main>
+
+  <div class="end-screen" id="endScreen">
+    <div class="end-trophy">🏆</div>
+    <h2 class="end-title" id="endTitle">¡Trivia completada!</h2>
+    <p class="end-subtitle" id="endSubtitle">Ver resultados</p>
+    <div class="end-score-box">
+      <div class="end-score-val" id="finalScore">0</div>
+      <div class="end-score-label">puntos totales</div>
+    </div>
+    <div class="end-stats">
+      <div class="end-stat-card">
+        <div class="end-stat-val" id="endCorrect">0/5</div>
+        <div class="end-stat-label">correctas</div>
+      </div>
+      <div class="end-stat-card">
+        <div class="end-stat-val" id="endStreak">0</div>
+        <div class="end-stat-label">racha máx.</div>
+      </div>
+      <div class="end-stat-card">
+        <div class="end-stat-val" id="endTime">0s</div>
+        <div class="end-stat-label">tiempo prom.</div>
+      </div>
+    </div>
+    <button class="btn-restart" onclick="resetApp()">🔄 Jugar de nuevo</button>
+  </div>
+
+  <nav style="position:fixed;bottom:0;width:100%;max-width:390px;background:white;border-top:1px solid #E5E7EB;padding:8px 8px 16px;z-index:50;">
+    <ul style="display:flex;justify-content:space-around;list-style:none;">
+      <li style="display:flex;flex-direction:column;align-items:center;">
+        <a style="display:flex;flex-direction:column;align-items:center;color:#32B52A;text-decoration:none;" href="#">
+          <span class="material-icons" style="font-size:24px;">help_outline</span>
+          <span style="font-size:10px;font-weight:600;">Trivia</span>
+        </a>
+      </li>
+      <li style="display:flex;flex-direction:column;align-items:center;">
+        <a style="display:flex;flex-direction:column;align-items:center;color:#9CA3AF;text-decoration:none;" href="#">
+          <span class="material-icons" style="font-size:24px;">map</span>
+          <span style="font-size:10px;">Valle Viejo</span>
+        </a>
+      </li>
+      <li style="display:flex;flex-direction:column;align-items:center;">
+        <a style="display:flex;flex-direction:column;align-items:center;color:#9CA3AF;text-decoration:none;" href="#">
+          <span class="material-icons" style="font-size:24px;">leaderboard</span>
+          <span style="font-size:10px;">Ranking</span>
+        </a>
+      </li>
+      <li style="display:flex;flex-direction:column;align-items:center;">
+        <a style="display:flex;flex-direction:column;align-items:center;color:#9CA3AF;text-decoration:none;" href="#">
+          <span class="material-icons" style="font-size:24px;">person_outline</span>
+          <span style="font-size:10px;">Perfil</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
+
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+<script>
+const questions = [
+  { q:"¿Cuál es la localidad cabecera del departamento Valle Viejo?", opts:["San Isidro","Polcos","Sumalao","El Portezuelo"], correct:0, fact:"San Isidro es la localidad cabecera del departamento Valle Viejo, en la provincia de Catamarca." },
+  { q:"¿Sobre qué río se asienta el departamento Valle Viejo?", opts:["Río Colorado","Río del Valle","Río Belén","Río Salado"], correct:1, fact:"El departamento Valle Viejo se asienta sobre el Río del Valle, que da nombre al territorio." },
+  { q:"¿Con qué ciudad capital provincial limita el departamento Valle Viejo?", opts:["Belén","Santa María","San Fernando del Valle de Catamarca","Andalgalá"], correct:2, fact:"Valle Viejo limita directamente con la capital provincial, San Fernando del Valle de Catamarca." },
+  { q:"¿Qué actividad económica tradicional predomina en Valle Viejo?", opts:["Minería","Vitivinicultura y agricultura","Pesca","Ganadería ovina"], correct:1, fact:"La vitivinicultura y la agricultura son actividades económicas tradicionales y destacadas de Valle Viejo." },
+  { q:"¿Cuál es el producto agrícola más emblemático de Valle Viejo?", opts:["Manzana","Uva y vino","Tabaco","Caña de azúcar"], correct:1, fact:"La uva y el vino son los productos más emblemáticos de Valle Viejo, con una larga tradición vitivinícola." }
+];
+
+let currentQ=0, score=0, streak=0, maxStreak=0, timer=null, timeLeft=20, answered=false, totalTime=0, correctCount=0;
+
+function buildProgressBars() {
+  const c = document.getElementById('progressBars');
+  c.innerHTML = '';
+  questions.forEach((_,i) => {
+    const b = document.createElement('div');
+    b.className = 'pbar ' + (i < currentQ ? 'done' : i === currentQ ? 'current' : 'pending');
+    c.appendChild(b);
+  });
+}
+
+function loadQuestion() {
+  answered = false; timeLeft = 20;
+  const q = questions[currentQ];
+  const card = document.getElementById('qCard');
+  card.style.animation = 'none';
+  requestAnimationFrame(() => { card.style.animation = 'slideQuestion 0.5s ease'; });
+  document.getElementById('qNum').textContent = currentQ + 1;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('progressLabel').textContent = `Pregunta ${currentQ+1} de ${questions.length}`;
+  document.getElementById('feedbackBox').style.display = 'none';
+  document.getElementById('btnNext').disabled = true;
+  buildProgressBars();
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  ['A','B','C','D'].forEach((lbl, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.style.animation = `optionAppear 0.4s ${i*0.08}s both ease`;
+    btn.innerHTML = `<div class="opt-label">${lbl}</div><span class="opt-text">${q.opts[i]}</span><span class="material-icons opt-icon">${i===q.correct?'check_circle':'cancel'}</span>`;
+    btn.onclick = () => selectAnswer(i, btn);
+    container.appendChild(btn);
+  });
+  updateTimerDisplay();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timer);
+  timer = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) { clearInterval(timer); if (!answered) timeOut(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timerVal');
+  el.textContent = timeLeft;
+  el.className = timeLeft <= 5 ? 'stat-val timer-urgent' : 'stat-val';
+  el.style.color = timeLeft <= 5 ? '#F87171' : '#60A5FA';
+}
+
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true; clearInterval(timer);
+  totalTime += (20 - timeLeft);
+  const q = questions[currentQ];
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.classList.add('disabled'));
+  if (idx === q.correct) {
+    btn.classList.add('correct');
+    const pts = Math.max(10, 20 + timeLeft * 4);
+    score += pts; streak++; correctCount++;
+    if (streak > maxStreak) maxStreak = streak;
+    animateScoreIncrease(pts);
+    if (streak >= 2) showStreakBadge();
+    spawnConfetti();
+    showFeedback(true, q.fact);
+  } else {
+    btn.classList.add('wrong');
+    streak = 0;
+    btns[q.correct].classList.add('reveal');
+    showFeedback(false, q.fact);
+  }
+  updateScore();
+  document.getElementById('btnNext').disabled = false;
+}
+
+function timeOut() {
+  answered = true; streak = 0;
+  const q = questions[currentQ];
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.add('disabled'));
+  document.querySelectorAll('.opt-btn')[q.correct].classList.add('reveal');
+  showFeedback(false, `⏰ ¡Se acabó el tiempo! ${q.fact}`);
+  updateScore();
+  document.getElementById('btnNext').disabled = false;
+}
+
+function showFeedback(correct, text) {
+  const box = document.getElementById('feedbackBox');
+  box.style.display = 'flex';
+  box.className = `feedback-box ${correct?'correct':'wrong'}`;
+  box.innerHTML = `<div class="feedback-icon ${correct?'correct':'wrong'}"><span class="material-icons" style="font-size:16px;">${correct?'lightbulb':'info'}</span></div><div style="margin-left:10px;"><div class="feedback-title ${correct?'correct':'wrong'}">${correct?'¡Correcto!':'¡Incorrecto!'}</div><p class="feedback-text ${correct?'correct':'wrong'}">${text}</p></div>`;
+}
+
+function updateScore() {
+  const el = document.getElementById('scoreVal');
+  el.style.animation = 'countUp 0.4s ease';
+  el.textContent = score;
+  setTimeout(() => el.style.animation = '', 400);
+  document.getElementById('streakVal').textContent = streak;
+  const si = document.getElementById('streakIcon');
+  si.textContent = streak >= 3 ? 'star' : 'star_border';
+  si.style.animation = streak >= 3 ? 'streakFlame 0.5s infinite' : '';
+}
+
+function animateScoreIncrease(pts) {
+  const pop = document.createElement('div');
+  pop.className = 'score-pop';
+  pop.textContent = `+${pts}`;
+  pop.style.cssText = 'top:200px;left:50%;transform:translateX(-50%);';
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 1000);
+}
+
+function spawnConfetti() {
+  const colors = ['#32B52A','#FBBF24','#60A5FA','#F87171','#A78BFA','#34D399'];
+  for (let i=0;i<18;i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `left:${Math.random()*100}vw;top:${60+Math.random()*80}px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${0.8+Math.random()*0.8}s;animation-delay:${Math.random()*0.3}s;transform:rotate(${Math.random()*360}deg);border-radius:${Math.random()>0.5?'50%':'2px'};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;`;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 1500);
+    }, i*40);
+  }
+}
+
+function showStreakBadge() {
+  const existing = document.querySelector('.streak-badge');
+  if (existing) existing.remove();
+  const badge = document.createElement('div');
+  badge.className = 'streak-badge';
+  badge.innerHTML = `🔥 Racha x${streak}`;
+  document.body.appendChild(badge);
+  setTimeout(() => { badge.style.transition='opacity 0.5s'; badge.style.opacity='0'; setTimeout(()=>badge.remove(),500); }, 1800);
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) showEndScreen();
+  else loadQuestion();
+}
+
+function showEndScreen() {
+  document.getElementById('gameMain').style.display = 'none';
+  const end = document.getElementById('endScreen');
+  end.style.display = 'flex';
+  const pct = correctCount / questions.length;
+  let title = '¡Trivia completada!', subtitle = 'Seguí aprendiendo sobre Valle Viejo';
+  if (pct===1) { title='¡Perfecto! 🌟'; subtitle='¡Sabés todo sobre Valle Viejo!'; }
+  else if (pct>=0.8) { title='¡Excelente! 🎉'; subtitle='¡Casi lo sabés todo!'; }
+  else if (pct>=0.6) { title='¡Muy bien! 👍'; subtitle='Buen conocimiento del departamento'; }
+  document.getElementById('endTitle').textContent = title;
+  document.getElementById('endSubtitle').textContent = subtitle;
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('endCorrect').textContent = `${correctCount}/${questions.length}`;
+  document.getElementById('endStreak').textContent = maxStreak;
+  document.getElementById('endTime').textContent = `${Math.round(totalTime/questions.length)}s`;
+  for(let i=0;i<30;i++) setTimeout(()=>spawnConfetti(), i*80);
+}
+
+function resetApp() {
+  currentQ=0; score=0; streak=0; maxStreak=0; timeLeft=20; answered=false; totalTime=0; correctCount=0;
+  clearInterval(timer);
+  const gm = document.getElementById('gameMain');
+  gm.style.display = 'flex'; gm.style.flexDirection = 'column'; gm.style.alignItems = 'center';
+  document.getElementById('endScreen').style.display = 'none';
+  updateScore();
+  loadQuestion();
+}
+
+resetApp();
+</script>
